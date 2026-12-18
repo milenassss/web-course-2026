@@ -1,0 +1,63 @@
+<main class="app">
+  <header>
+    <p class="eyebrow">Личное пространство</p>
+    <h1>Всё по плану</h1>
+    <p class="intro">Запишите важное. Делайте по одному шагу.</p>
+  </header>
+
+  <section class="stats" aria-label="Статистика задач" aria-live="polite">
+    <article><span>Всего</span><strong>{{ todoService.totalCount }}</strong></article>
+    <article><span>Осталось</span><strong>{{ todoService.activeCount }}</strong></article>
+    <article><span>Выполнено</span><strong>{{ todoService.completedCount }}</strong></article>
+  </section>
+
+  <section class="panel" aria-labelledby="form-heading">
+    <h2 id="form-heading">Новая задача</h2>
+    <form (ngSubmit)="addTask()" novalidate>
+      <label for="new-task">Что нужно сделать?</label>
+      <div class="add-row">
+        <input id="new-task" name="newTask" type="text" maxlength="200"
+          [(ngModel)]="newTask" (ngModelChange)="error = ''"
+          placeholder="Например, подготовиться к защите"
+          [attr.aria-invalid]="error ? 'true' : null" aria-describedby="input-error">
+        <button type="submit">Добавить</button>
+      </div>
+      <p *ngIf="error" id="input-error" class="error" role="alert">{{ error }}</p>
+      <label class="checkbox-label">
+        <input name="initiallyCompleted" type="checkbox" [(ngModel)]="initiallyCompleted">
+        Уже выполнена
+      </label>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="list-heading">
+    <div class="section-heading">
+      <h2 id="list-heading">Мои задачи</h2>
+      <span class="muted" role="status">Показано: {{ visibleTasks.length }}</span>
+    </div>
+    <div class="filters" role="group" aria-label="Фильтр по статусу">
+      <button type="button" class="tab" [attr.aria-pressed]="filter === 'all'" (click)="setFilter('all')">Все</button>
+      <button type="button" class="tab" [attr.aria-pressed]="filter === 'active'" (click)="setFilter('active')">Активные</button>
+      <button type="button" class="tab" [attr.aria-pressed]="filter === 'completed'" (click)="setFilter('completed')">Завершённые</button>
+    </div>
+
+    <div *ngIf="visibleTasks.length === 0" class="empty">
+      <span aria-hidden="true">✓</span>
+      <h3>{{ todoService.totalCount === 0 ? 'Пока нет задач' : 'Нет задач с этим статусом' }}</h3>
+      <p>{{ todoService.totalCount === 0 ? 'Добавьте первую задачу с помощью формы выше.' : 'Выберите другой фильтр, чтобы увидеть остальные задачи.' }}</p>
+    </div>
+
+    <ul class="todo-list" *ngIf="visibleTasks.length > 0">
+      <li *ngFor="let task of visibleTasks; trackBy: trackById" class="todo-item" [class.completed]="task.completed">
+        <label class="task-label">
+          <input type="checkbox" [checked]="task.completed" (change)="toggleTask(task.id)">
+          <span class="task-text">{{ task.text }}</span>
+        </label>
+        <button type="button" class="delete" (click)="deleteTask(task.id)" [attr.aria-label]="'Удалить задачу: ' + task.text">Удалить</button>
+      </li>
+    </ul>
+  </section>
+  <footer>Задачи хранятся до перезагрузки страницы.</footer>
+</main>
+
+
